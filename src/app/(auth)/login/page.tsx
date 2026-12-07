@@ -83,6 +83,14 @@ function getAuthErrorMessage(errorCode: string): string {
       return 'Password is too weak. Use at least 6 characters.';
     case 'auth/network-request-failed':
       return 'Network error. Please check your internet connection.';
+    case 'auth/unauthorized-domain':
+      return 'This website domain is not authorized for Google sign-in. Add unipeasy.tgssriram.tech to Firebase Authentication → Settings → Authorized domains.';
+    case 'auth/operation-not-allowed':
+      return 'Google sign-in is not enabled for this Firebase project. Enable Google under Firebase Authentication → Sign-in method.';
+    case 'auth/popup-blocked':
+      return 'Your browser blocked the Google sign-in window. Allow pop-ups for this website and try again.';
+    case 'auth/cancelled-popup-request':
+      return 'Another Google sign-in window is already open. Close it and try again.';
     default:
       return 'An error occurred. Please try again.';
   }
@@ -114,6 +122,10 @@ export default function LoginPage() {
       toast({ title: "Login Successful", description: "Welcome back!" });
       router.push("/dashboard");
     } catch (error: any) {
+      console.error('Email sign-in failed:', {
+        code: error?.code,
+        message: error?.message,
+      });
       const errorMessage = getAuthErrorMessage(error.code);
       toast({ variant: "destructive", title: "Login Failed", description: errorMessage });
     } finally {
@@ -155,6 +167,10 @@ export default function LoginPage() {
         // User closed the popup, no need to show error
         return;
       }
+      console.error('Google sign-in failed:', {
+        code: error?.code,
+        message: error?.message,
+      });
       const errorMessage = getAuthErrorMessage(error.code);
       toast({ variant: "destructive", title: "Google Sign-In Failed", description: errorMessage });
     } finally {
@@ -198,6 +214,10 @@ export default function LoginPage() {
       toast({ title: "Account Created", description: "Welcome to UniPeasy!" });
       router.push("/dashboard");
     } catch (error: any) {
+      console.error('Account creation failed:', {
+        code: error?.code,
+        message: error?.message,
+      });
       const errorMessage = getAuthErrorMessage(error.code);
       toast({ variant: "destructive", title: "Signup Failed", description: errorMessage });
     } finally {
